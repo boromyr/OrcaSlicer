@@ -525,8 +525,9 @@ public:
     // What the legend's "Show stealth mode" / "Show normal mode" button does.
     void set_time_mode(libvgcode::ETimeMode mode);
     // The legend folded to its title row, as its fold button leaves it; picking a view type unfolds it.
-    bool is_legend_folded() const { return m_fold; }
-    void fold_legend(bool fold) { m_fold = fold; }
+    // ORCA: the CanvasUi legend has no fold; folded means hidden
+    bool is_legend_folded() const { return !is_legend_shown(); }
+    void fold_legend(bool fold);
     // ORCA: apply the "preview_default_view_type" preference, or the view of the calibration being previewed
     void apply_default_view_type(std::optional<libvgcode::EViewType> calibration_view = std::nullopt);
 

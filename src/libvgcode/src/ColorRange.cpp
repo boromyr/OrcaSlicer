@@ -86,8 +86,8 @@ static float get_global_t(const ColorRange& color_range, float value)
                 global_t = std::log(value / range[0]) / step;
         }
         // Orca: Map zero-inclusive overhang ranges with the same log1p transform used for legend stops.
-        else if (m_type == EColorRangeType::LogarithmicWithZero)
-            global_t = (std::log1p(value) - std::log1p(m_range[0])) / step;
+        else if (color_range.get_type() == EColorRangeType::LogarithmicWithZero)
+            global_t = (std::log1p(value) - std::log1p(range[0])) / step;
         else
             global_t = (value - range[0]) / step;
     }

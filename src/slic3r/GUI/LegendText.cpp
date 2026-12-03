@@ -90,7 +90,8 @@ LegendModeGroup legend_mode_group(LegendMode mode)
     case LegendMode::Flow:
     case LegendMode::LineWidth:
     case LegendMode::LayerHeight:
-    case LegendMode::PressureAdvance: return LegendModeGroup::Extrusion;
+    case LegendMode::PressureAdvance:
+    case LegendMode::Overhang: return LegendModeGroup::Extrusion;
     case LegendMode::FanSpeed:
     case LegendMode::Temperature: return LegendModeGroup::CoolingAndHeat;
     default: return LegendModeGroup::Time;
@@ -116,6 +117,7 @@ libvgcode::EViewType legend_view_type(LegendMode mode, int variant)
     case LegendMode::LineWidth: return EViewType::Width;
     case LegendMode::LayerHeight: return EViewType::Height;
     case LegendMode::PressureAdvance: return EViewType::PressureAdvance;
+    case LegendMode::Overhang: return EViewType::Overhang;
     case LegendMode::FanSpeed: return EViewType::FanSpeed;
     case LegendMode::Temperature: return EViewType::Temperature;
     default: return second ? EViewType::LayerTimeLogarithmic : EViewType::LayerTimeLinear;
@@ -413,6 +415,7 @@ int legend_value_decimals(LegendMode mode)
 {
     switch (mode) {
     case LegendMode::Jerk:
+    case LegendMode::Overhang:
     case LegendMode::LayerTime: return 1;
     case LegendMode::Flow:
     case LegendMode::LineWidth:

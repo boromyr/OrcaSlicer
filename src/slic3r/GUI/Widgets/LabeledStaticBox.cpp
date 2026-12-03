@@ -151,42 +151,6 @@ bool LabeledStaticBox::Enable(bool enable)
     return result;
 }
 
-void LabeledStaticBox::PickDC(wxDC& dc)
-{
-#ifdef __WXMSW__
-    wxSize size = GetSize();
-    if (size.x <= 0 || size.y <= 0)
-        return;
-
-    // This handler replaces wxStaticBox::OnPaint, including its clipping of
-    // controls parented to the box or to its parent (as in calibration dialogs).
-    // The native helper returns screen coordinates; the paint DC uses local ones.
-    wxRegion clip_region(MSWGetRegionWithoutChildren());
-    const wxPoint screen_pos = GetScreenPosition();
-    clip_region.Offset(-screen_pos.x, -screen_pos.y);
-    dc.SetDeviceClippingRegion(clip_region);
-
-    wxMemoryDC memdc(&dc);
-    if (!memdc.IsOk()) {
-        DrawBorderAndLabel(dc);
-        return;
-    }
-    wxBitmap bmp(size.x, size.y);
-    memdc.SelectObject(bmp);
-    memdc.SetBackground(wxBrush(GetBackgroundColour()));
-    memdc.Clear();
-    {
-        wxGCDC dc2(memdc);
-        DrawBorderAndLabel(dc2);
-    }
-
-    memdc.SelectObject(wxNullBitmap);
-    dc.DrawBitmap(bmp, 0, 0);
-#else
-    DrawBorderAndLabel(dc);
-#endif
-}
-
 void LabeledStaticBox::DrawBorderAndLabel(wxDC& dc)
 {
     // fill full background

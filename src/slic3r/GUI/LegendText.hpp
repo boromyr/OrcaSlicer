@@ -22,6 +22,7 @@ enum class LegendMode : unsigned char {
     LineWidth,
     LayerHeight,
     PressureAdvance,
+    Overhang, // ORCA
     FanSpeed,
     Temperature,
     LayerTime,

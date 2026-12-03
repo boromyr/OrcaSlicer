@@ -1074,6 +1074,7 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
     if (is_belt_printer)
         toggle_field("raft_layers", false, -1, _L("Rafts are unavailable for belt printers."));
     bool have_support_material = config->opt_bool("enable_support") || have_raft;
+    bool have_support_soluble = have_support_material && config->opt_float("support_top_z_distance") == 0;
     const wxString enable_support_reason = _L("Enable support to edit this setting.");
     const wxString support_reason = is_belt_printer ? enable_support_reason :
                                                     _L("Enable support or add raft layers to edit this setting.");

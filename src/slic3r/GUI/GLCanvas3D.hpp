@@ -297,6 +297,8 @@ class GLCanvas3D
         mutable HeightProfileSmoothingParams m_smooth_params;
         //ORCA: Limit max layer height to layer height
         mutable bool                m_limit_max_layer_height{ false };
+        // ORCA: caps max layer height at the layer height when "Limit to layer height" is ticked
+        SlicingParameters limited(SlicingParameters p) const { if (m_limit_max_layer_height) p.max_layer_height = std::max(p.min_layer_height, p.layer_height); return p; }
 
         static float                s_overlay_window_width;
 

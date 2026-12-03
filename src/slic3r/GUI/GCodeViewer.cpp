@@ -1045,9 +1045,7 @@ void GCodeViewer::select_view_type(libvgcode::EViewType type) { set_view_type(ty
 
 void GCodeViewer::pick_view_type(libvgcode::EViewType type)
 {
-    m_fold = false;
     select_view_type(type);
-    reset_visible(type);
     // ORCA: remember the pick so the "Last used" preview default can restore it
     const std::string view_type_name = view_type_to_config_name(type);
     if (!view_type_name.empty())
@@ -1711,6 +1709,12 @@ void GCodeViewer::update_shells_color_by_extruder(const DynamicPrintConfig *conf
 void GCodeViewer::set_shell_transparency(float alpha) { m_shells.volumes.set_transparency(alpha); }
 
 //BBS: always load shell at preview
+void GCodeViewer::fold_legend(bool fold)
+{
+    if (fold == is_legend_shown())
+        wxGetApp().toggle_show_legend();
+}
+
 std::vector<libvgcode::EViewType> GCodeViewer::view_type_menu(bool has_overhang_metadata)
 {
     // BBS initialzed view_type items

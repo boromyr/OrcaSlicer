@@ -163,7 +163,7 @@ constexpr std::array<ShortcutInfo, size_t(Shortcut::Count)> shortcut_table = {{
     SHORTCUT(ToggleOneLayerMode,  "toggle_one_layer_mode", L("On/Off one layer mode of the vertical slider"),    PREVIEW, { 'L' }),
     SHORTCUT(ToggleBeltRawGcode,  "toggle_belt_raw_gcode", L("Show raw G-code (belt only)"),                     PREVIEW, { 'B' }),
     // ORCA: shares Space with the Speed Dial on purpose; in Preview the legend wins and the dial opens with AltGr+Space
-    SHORTCUT(ToggleLegendFold,    "toggle_legend_fold",    L("Fold/Unfold the G-code legend"),                   PREVIEW, { WXK_SPACE }),
+    SHORTCUT(ToggleLegendFold,    "toggle_legend_fold",    L("Show/Hide the G-code legend"),                     PREVIEW, { WXK_SPACE }),
 
     // Application
     SHORTCUT(Preferences,       "preferences",        L("Preferences"),                                          GLOBAL, PREFERENCES_CHORD),

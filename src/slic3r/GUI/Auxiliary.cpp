@@ -23,6 +23,7 @@
 #include <iterator>
 #include "slic3r/GUI/Widgets/Button.hpp"
 #include <wx/anybutton.h>
+#include <wx/dcbuffer.h>
 #include "slic3r/GUI/Tabbook.hpp"
 #include <ctime>
 #include <map>
