@@ -203,6 +203,7 @@ private:
     //BBS: add shell bounding box
     BoundingBoxf3 m_shell_bounding_box;
     float m_max_print_height{ 0.0f };
+    bool m_has_overhang_metadata{ false }; // ORCA
     bool  m_machine_frame_transform_active{ false };
     float m_z_offset{ 0.0f };
 
