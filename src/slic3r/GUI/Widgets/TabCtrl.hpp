@@ -49,7 +49,7 @@ public:
 
     void Unselect();
 
-    virtual void Rescale();
+    virtual void Rescale() override;
 
     wxString GetItemText(unsigned int item) const;
     // The button that shows tab `item`, or null.
