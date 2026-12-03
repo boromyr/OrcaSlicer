@@ -176,6 +176,10 @@ std::vector<Preference> build_table()
                {L("With this option enabled, you can send a task to multiple devices at the same time and manage multiple devices.")})
         .note = L("(Requires restart)");
     table.back().restart_needed = true;
+    t.checkbox("hide_multi_material", L("Hide multi-material features"),
+               {L("Hide the controls for adding filaments and mixed filaments, for single nozzle printers with one filament.")})
+        .note = L("(Requires restart)");
+    table.back().restart_needed = true;
 #ifdef SLIC3R_CAD
     t.checkbox("enable_cad_feature", L("CAD feature (experimental)"),
                {L("With this option enabled, the Design tab is shown, where models can be built and edited "

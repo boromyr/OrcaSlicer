@@ -261,7 +261,7 @@ PA_Calibration_Dlg::PA_Calibration_Dlg(wxWindow* parent, wxWindowID id, Plater* 
     wxString end_pa_str      = _L("End PA: ");
     wxString PA_step_str     = _L("PA step: ");
     wxString sp_accel_str    = _L("Accelerations: ");
-    wxString sp_speed_str    = _L("Speeds: ");
+    wxString sp_speed_str    = _L(u8"Flow (mm³/s): ");
     wxString cb_print_no_str = _L("Print numbers");
 
     int text_max = GetTextMax(this, std::vector<wxString>{start_pa_str, end_pa_str, PA_step_str, sp_accel_str, sp_speed_str, cb_print_no_str});
@@ -329,7 +329,8 @@ PA_Calibration_Dlg::PA_Calibration_Dlg(wxWindow* parent, wxWindowID id, Plater* 
     auto sp_speed_sizer = new wxBoxSizer(wxHORIZONTAL);
     auto sp_speed_text = new wxStaticText(this, wxID_ANY, sp_speed_str, wxDefaultPosition, st_size, wxALIGN_LEFT);
     m_tiBMSpeeds = new TextInput(this, "", "", "", wxDefaultPosition, ti_size, wxTE_PROCESS_ENTER);
-    m_tiBMSpeeds->SetToolTip(_L("Comma-separated list of printing speeds"));
+    m_tiBMSpeeds->SetToolTip(_L("Comma-separated list of volumetric flow rates (mm³/s). Each value is converted to a "
+                               "print speed based on the test's line width, layer height and flow ratio."));
     m_tiBMSpeeds->GetTextCtrl()->SetValidator(val_list_validator);
     sp_speed_sizer->Add(sp_speed_text, 0, wxALL | wxALIGN_CENTER_VERTICAL, FromDIP(2));
     sp_speed_sizer->Add(m_tiBMSpeeds , 0, wxALL | wxALIGN_CENTER_VERTICAL, FromDIP(2));
