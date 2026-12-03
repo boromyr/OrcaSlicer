@@ -7275,6 +7275,34 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionFloat(30.0));
 
+    // Orca: hotend ramp rates, used to work out how early a per-feature temperature change has
+    // to be issued so the nozzle actually gets there in time. 0 disables the anticipation.
+    def = this->add("nozzle_heating_rate", coFloat);
+    def->label = L("Nozzle heating rate");
+    def->tooltip = L("How fast the hotend heats up. It decides how early a per-feature temperature change "
+                     "(see the filament's bridge and overhang temperatures) has to be issued for the nozzle to "
+                     "get there in time, and how long a feature has to last to be worth changing temperature "
+                     "for at all.\n\n"
+                     "Set to 0 to issue those commands inline instead, with no anticipation and no filtering.");
+    def->sidetext = L(u8"\u2103/s");	// degrees Celsius per second, CIS languages need translation
+    def->min = 0;
+    def->max = 100;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(10.0));
+
+    def = this->add("nozzle_cooling_rate", coFloat);
+    def->label = L("Nozzle cooling rate");
+    def->tooltip = L("How fast the hotend cools down while printing. It decides how early a per-feature "
+                     "temperature change (see the filament's bridge and overhang temperatures) has to be "
+                     "issued for the nozzle to get there in time, and how long a feature has to last to be "
+                     "worth changing temperature for at all.\n\n"
+                     "Set to 0 to issue those commands inline instead, with no anticipation and no filtering.");
+    def->sidetext = L(u8"\u2103/s");	// degrees Celsius per second, CIS languages need translation
+    def->min = 0;
+    def->max = 100;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(3.0));
+
     def = this->add("preheat_steps", coInt);
     def->label = L("Preheat steps");
     def->tooltip = L("Insert multiple preheat commands (e.g. M104.1). Only useful for Prusa XL. For other printers, please set it to 1.");
@@ -8372,6 +8400,40 @@ void PrintConfigDef::init_fff_params()
     def->min = 0;
     def->max = max_temp;
     def->set_default_value(new ConfigOptionInts { 200 });
+
+    // Orca: per-feature nozzle temperature overrides. Both default to 0 (disabled), so a filament
+    // that does not opt in emits exactly the same temperature commands as before.
+    def = this->add("overhang_temperature", coInts);
+    def->label = L("Overhangs");
+    def->full_label = L("Overhang nozzle temperature");
+    def->tooltip = L("Nozzle temperature used while printing overhanging perimeters. "
+                     "Set to 0 to keep the regular nozzle temperature.\n\n"
+                     "The command is issued early enough for the nozzle to reach this temperature before the "
+                     "overhang starts, and to be back to the regular one before it ends, from the ramp rates "
+                     "set in the printer settings. Overhangs too short to outlast the ramp keep the regular "
+                     "temperature, since the nozzle could not have got there in time anyway.");
+    def->sidetext = L(u8"\u2103" /* °C */);	// degrees Celsius, CIS languages need translation
+    def->mode = comAdvanced;
+    def->min = 0;
+    def->max = max_temp;
+    def->set_default_value(new ConfigOptionInts { 0 });
+
+    def = this->add("bridge_temperature", coInts);
+    def->label = L("Bridges");
+    def->full_label = L("Bridge nozzle temperature");
+    def->tooltip = L("Nozzle temperature used while printing external bridges. "
+                     "Set to 0 to keep the regular nozzle temperature.\n\n"
+                     "The command is issued early enough for the nozzle to reach this temperature before the "
+                     "bridge starts, and to be back to the regular one before it ends, from the ramp rates set "
+                     "in the printer settings. Bridges too short to outlast the ramp keep the regular "
+                     "temperature, since the nozzle could not have got there in time anyway.\n\n"
+                     "Internal bridges are deliberately left out: they alternate with regular infill far too "
+                     "often for the hotend to follow.");
+    def->sidetext = L(u8"\u2103" /* °C */);	// degrees Celsius, CIS languages need translation
+    def->mode = comAdvanced;
+    def->min = 0;
+    def->max = max_temp;
+    def->set_default_value(new ConfigOptionInts { 0 });
 
     def = this->add("nozzle_temperature_range_low", coInts);
     def->label = L("Min");

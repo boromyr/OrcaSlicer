@@ -292,6 +292,9 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
         "enable_overhang_bridge_fan",
         "overhang_fan_speed",
         "overhang_fan_threshold",
+        // Orca: per-feature nozzle temperature overrides
+        "overhang_temperature",
+        "bridge_temperature",
         "slow_down_for_layer_cooling",
         "default_acceleration",
         "deretraction_speed",
@@ -373,6 +376,9 @@ bool Print::invalidate_state_by_config_options(const ConfigOptionResolver & /* n
         "slow_down_layer_time",
         "standby_temperature_delta",
         "preheat_time",
+        // Orca: hotend ramp rates for the per-feature temperature lookahead
+        "nozzle_heating_rate",
+        "nozzle_cooling_rate",
         "preheat_steps",
         "machine_start_gcode",
         "filament_start_gcode",
