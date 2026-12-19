@@ -2254,7 +2254,13 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionInt,                standby_temperature_delta))
     ((ConfigOptionFloat,                preheat_time))
     ((ConfigOptionInt,                preheat_steps))
+    // Orca: hotend ramp rates driving the per-feature temperature lookahead
+    ((ConfigOptionFloat,              nozzle_heating_rate))
+    ((ConfigOptionFloat,              nozzle_cooling_rate))
     ((ConfigOptionInts,               nozzle_temperature))
+    // Orca: per-feature nozzle temperature overrides, 0 = keep nozzle_temperature
+    ((ConfigOptionInts,               overhang_temperature))
+    ((ConfigOptionInts,               bridge_temperature))
     ((ConfigOptionBools,              wipe))
     // BBS
     ((ConfigOptionInts,               nozzle_temperature_range_low))
@@ -2336,7 +2342,8 @@ PRINT_CONFIG_CLASS_DERIVED_DEFINE(
     ((ConfigOptionBool, independent_support_layer_height))
     ((ConfigOptionBool,               combine_brims))
     // SoftFever
-    ((ConfigOptionPercents,            filament_shrink))
+    ((ConfigOptionPercents,            filament_shrinkage_compensation_x))
+    ((ConfigOptionPercents,            filament_shrinkage_compensation_y))
     ((ConfigOptionPercents,            filament_shrinkage_compensation_z))
     ((ConfigOptionBool,                gcode_label_objects))
     ((ConfigOptionBool,                exclude_object))

@@ -886,6 +886,21 @@ bool MainFrame::handle_global_shortcut(const KeyChord& chord)
     if (const ImGuiWrapper* imgui = focused_canvas_imgui(focus); imgui != nullptr && imgui->owns_key(chord))
         return false;
 
+    // ORCA: on the Preview tab the legend fold owns the key the Speed Dial is bound to; the dial
+    // then opens with that key plus AltGr (Ctrl+Alt).
+    if (m_plater && m_plater->is_preview_shown() && wxGetApp().app_config->get_bool("enable_speed_dial")) {
+        const ShortcutRegistry& registry = wxGetApp().shortcuts();
+        const KeyChord          dial     = registry.binding(Shortcut::SpeedDial);
+        if (chord.key == dial.key && !(chord.key == WXK_SPACE && focus_keeps_space(wxWindow::FindFocus()))) {
+            if (chord == dial && registry.binding(Shortcut::ToggleLegendFold) == dial)
+                return false;
+            if (chord.modifiers == (dial.modifiers | wxMOD_CONTROL | wxMOD_ALT)) {
+                CallAfter([] { wxGetApp().open_speed_dial(); });
+                return true;
+            }
+        }
+    }
+
     const std::optional<Shortcut> shortcut = wxGetApp().shortcuts().lookup(ShortcutContext::Global, chord);
     if (!shortcut.has_value())
         return false;
@@ -1731,10 +1746,6 @@ void MainFrame::init_tabpanel() {
         // TODO: change the bitmap
         m_tabpanel->AddPage(TAB_ID_MULTI_DEVICE, m_multi_machine_page, _L("Multi-device"), "tab_multi_active");
     }
-
-    m_project_page = new LazyPage<ProjectPanel>(m_tabpanel, TAB_ID_PROJECT, 60);
-    m_lazy_pages.push_back(m_project_page);
-    m_tabpanel->AddPage(TAB_ID_PROJECT, m_project_page, _L("Project"), "tab_auxiliary_active");
 
     // show_device() removes this tab for printers without the Bambu device tab, and the page
     // then never builds its panel.

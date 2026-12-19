@@ -522,6 +522,10 @@ void AppConfig::set_defaults()
     }
 
     // Orca
+    // Orca fork: single-nozzle users hide the multi-material GUI by default.
+    if (get("hide_multi_material").empty())
+        set_bool("hide_multi_material", true);
+
     if(get("show_splash_screen").empty()) {
         set_bool("show_splash_screen", true);
     }
