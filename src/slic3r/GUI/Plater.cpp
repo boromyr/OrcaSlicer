@@ -4253,6 +4253,10 @@ void Sidebar::update_presets(Preset::Type preset_type)
     // Synchronize config.ini with the current selections.
     wxGetApp().preset_bundle->export_selections(*wxGetApp().app_config);
 
+    // ORCA the tab bar shows a few of these settings as well
+    if (wxGetApp().mainframe != nullptr)
+        wxGetApp().mainframe->update_quick_settings();
+
     BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(": exit.");
 }
 
@@ -4434,7 +4438,8 @@ void Sidebar::update_mixed_filament_list()
     std::set<size_t>          broken_set(broken_slots.begin(), broken_slots.end());
 
     bool at_limit = (wxGetApp().preset_bundle->filament_presets.size() >= size_t(EnforcerBlockerType::ExtruderMax));
-    p->m_btn_add_mixed_filament->Show(can_mix && !has_mixed && !at_limit);
+    const bool hide_mm = wxGetApp().app_config->get_bool("hide_multi_material");
+    p->m_btn_add_mixed_filament->Show(can_mix && !has_mixed && !at_limit && !hide_mm);
     p->m_panel_mixed_title->Show(has_mixed);
     p->m_mixed_scroll_area->Show(has_mixed);
     p->m_panel_mixed_content->Show(has_mixed);
@@ -6919,7 +6924,8 @@ void Sidebar::show_SEMM_buttons()
 
     // Filament slots can be added and removed for every printer; the add/delete paths
     // enforce the >= 1 and MAXIMUM_EXTRUDER_NUMBER bounds themselves.
-    p->m_bpButton_add_filament->Show(true);
+    const bool hide_mm = wxGetApp().app_config->get_bool("hide_multi_material");
+    p->m_bpButton_add_filament->Show(!hide_mm);
     p->m_bpButton_del_filament->Show(is_multi_material);
     p->m_flushing_volume_btn->Show(  is_seMM_multi);
 
@@ -15079,6 +15085,8 @@ void Plater::priv::on_plate_selected(SimpleEvent&)
     sidebar->obj_list()->on_plate_selected(partplate_list.get_curr_plate_index());
     notification_manager->close_notification_of_type(NotificationType::LaneLayoutAdvice);
     m_lane_layout_advice_timestamp = 0;
+    // ORCA plates can carry their own bed type, which the tab bar shows the temperature of
+    main_frame->update_quick_settings();
 }
 
 void Plater::priv::on_action_request_model_id(wxCommandEvent& evt)
@@ -21814,6 +21822,9 @@ void Plater::on_config_change(const DynamicPrintConfig &config)
         update_title_dirty_status();
         p->schedule_auto_reslice_if_needed();
     }
+
+    // ORCA the bed temperature shown in the tab bar depends on the plate type
+    p->main_frame->update_quick_settings();
 }
 
 void Plater::update_flush_volume_matrix(size_t old_nozzle_size, size_t new_nozzle_size)
@@ -23355,6 +23366,8 @@ void Plater::open_platesettings_dialog(wxCommandEvent& evt) {
                              dlg.get_other_layers_print_seq_choice() != 0 ? dlg.get_other_layers_print_seq_infos() :
                                                                             std::vector<LayerPrintSequence>(),
                              ps_sel != 0 ? PrintSequence(ps_sel - 1) : PrintSequence::ByDefault, dlg.get_spiral_mode_choice());
+        // ORCA the bed temperature shown in the tab bar follows the plate type
+        wxGetApp().mainframe->update_quick_settings();
         });
     dlg.set_plate_name(from_u8(curr_plate->get_plate_name()));
 

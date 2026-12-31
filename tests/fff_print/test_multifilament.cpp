@@ -142,7 +142,8 @@ TEST_CASE("Filament shrinkage applies to a model painted all over with a filamen
     const std::string band_key = GENERATE("", "mmu_segmented_region_max_width");
     CAPTURE(all_over, band_key);
     auto config = multifilament_config(2, {
-        { "filament_shrink",         "100%,90%" },
+        { "filament_shrinkage_compensation_x", "100%,90%" },
+        { "filament_shrinkage_compensation_y", "100%,90%" },
         { "enable_prime_tower",      0 },
         { "xy_contour_compensation", 0. },
         { "layer_change_gcode",      "G92 E0" },

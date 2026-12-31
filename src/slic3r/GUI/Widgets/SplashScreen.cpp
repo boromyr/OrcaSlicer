@@ -4,6 +4,12 @@
 #include <vector>
 
 #include <wx/dc.h>
+#include <wx/dcmemory.h>
+#include <wx/region.h>
+#include <wx/toplevel.h>
+#ifdef __WXMSW__
+#include <wx/msw/wrapwin.h>
+#endif
 #include <wx/dcclient.h>
 #include <wx/gdicmn.h>
 #include <wx/event.h>
@@ -112,17 +118,53 @@ void paint_splash(wxWindow& target, wxDC& dc, const SplashArt& art, const wxStri
         rc.y += line_h;
     }
 
-    const wxRect progress_rc(0, c_sz.GetHeight() - art.progress_h, c_sz.GetWidth(), art.progress_h);
-
+    // Orca: inset the bar from the window edges and round its ends, so it does not collide
+    // with the rounded corners of the splash.
+    const int margin_x = target.FromDIP(32);
+    const int margin_b = target.FromDIP(24);
+    const wxRect progress_rc(margin_x, c_sz.GetHeight() - margin_b - art.progress_h,
+                             c_sz.GetWidth() - 2 * margin_x, art.progress_h);
+    const double radius = art.progress_h * 0.5;
     dc.SetPen(*wxTRANSPARENT_PEN);
     dc.SetBrush(wxBrush(art.palette.progress_background));
-    dc.DrawRectangle(progress_rc);
-
+    dc.DrawRoundedRectangle(progress_rc, radius);
     const int fill_width = progress_rc.GetWidth() * std::clamp(progress, 0, 100) * 0.01;
-    if (fill_width > 0) {
+    if (fill_width >= art.progress_h) {
         dc.SetBrush(wxBrush(art.palette.progress));
-        dc.DrawRectangle(0, progress_rc.GetTop(), fill_width, art.progress_h);
+        dc.DrawRoundedRectangle(progress_rc.GetLeft(), progress_rc.GetTop(), fill_width, art.progress_h, radius);
     }
+}
+
+// Orca: give the borderless splash the rounded corners of a regular Windows 11 window. DWM
+// rounds (and antialiases) it where supported; elsewhere fall back to a clipping region.
+void apply_rounded_corners(wxTopLevelWindow& window, int radius)
+{
+#ifdef __WXMSW__
+    if (HMODULE dwmapi = ::LoadLibraryW(L"dwmapi.dll")) {
+        using DwmSetWindowAttribute_t = HRESULT(WINAPI*)(HWND, DWORD, LPCVOID, DWORD);
+        const auto  set_attribute = reinterpret_cast<DwmSetWindowAttribute_t>(::GetProcAddress(dwmapi, "DwmSetWindowAttribute"));
+        const DWORD dwmwa_window_corner_preference = 33; // DWMWA_WINDOW_CORNER_PREFERENCE, Windows 11 and later
+        DWORD       preference                     = 2;  // DWMWCP_ROUND
+        const bool  rounded = set_attribute != nullptr &&
+                              SUCCEEDED(set_attribute(window.GetHandle(), dwmwa_window_corner_preference, &preference, sizeof(preference)));
+        ::FreeLibrary(dwmapi);
+        if (rounded)
+            return;
+    }
+#endif // __WXMSW__
+    const wxSize sz = window.GetSize();
+    wxBitmap     mask(sz);
+    {
+        wxMemoryDC mask_dc(mask);
+        mask_dc.SetBackground(*wxBLACK_BRUSH);
+        mask_dc.Clear();
+        mask_dc.SetPen(*wxTRANSPARENT_PEN);
+        mask_dc.SetBrush(*wxWHITE_BRUSH);
+        mask_dc.DrawRoundedRectangle(0, 0, sz.GetWidth(), sz.GetHeight(), radius);
+    }
+    const wxRegion region(mask, *wxBLACK);
+    if (region.IsOk())
+        window.SetShape(region);
 }
 
 } // namespace
@@ -194,6 +236,7 @@ SplashScreen::SplashScreen(const wxSize& size, const SplashArt& art, wxPoint pos
 {
     SetPosition(pos);
     CenterOnScreen();
+    apply_rounded_corners(*this, FromDIP(8));
 
 #if defined(__WXGTK__)
     // Wayland keeps a decoration of its own unless the window says otherwise. This runs in

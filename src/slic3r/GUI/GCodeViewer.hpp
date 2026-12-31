@@ -700,6 +700,9 @@ public:
     float get_dim_previous_layers_brightness() const { return m_viewer.get_dim_previous_layers_brightness(); }
     // ORCA: draw the toolpaths of translucent filament colors translucent
     void set_translucent_filaments(bool value) { m_viewer.set_translucent_filaments(value); }
+    // ORCA: scale the colors of the current view type to the layer shown alone
+    void set_rescale_colors_to_visible_layer(bool value) { m_viewer.set_rescale_colors_to_visible_layer(value); }
+    bool is_rescale_colors_to_visible_layer() const { return m_viewer.is_rescale_colors_to_visible_layer(); }
     // ORCA: gives the range views (speed, flow, layer time...) the palette of the color set
     void update_ranges_colors();
 
@@ -726,6 +729,7 @@ public:
     bool is_legend_shown() const { return m_legend_visible && m_legend_enabled; }
     void show_legend(bool show) { m_legend_visible = show; }
     void enable_legend(bool enable) { m_legend_enabled = enable; }
+    void toggle_legend_fold() { m_fold = !m_fold; }
     float get_legend_height() { return m_legend_height; }
 
     void export_toolpaths_to_obj(const char* filename) const;
